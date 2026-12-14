@@ -22,12 +22,12 @@ interface Props {
 const inputOptions = {
   style: {
     base: {
-      color: "#ffffff",
+      color: "#0d0905",
       fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
       fontSize: "15px",
       letterSpacing: "2px",
       "::placeholder": {
-        color: "rgba(255, 255, 255, 0.3)",
+        color: "rgba(0, 0, 0, 0.3)",
       },
     },
     invalid: {
@@ -78,7 +78,7 @@ export function PaymentForm({ amount, onComplete, onBack }: Props) {
   if (error) {
     return (
       <div className="text-center">
-        <p className="text-red-400">{error}</p>
+        <p className="text-black">{error}</p>
         <div className="mt-4 flex justify-center gap-3">
           <button
             onClick={() => {
@@ -117,8 +117,8 @@ export function PaymentForm({ amount, onComplete, onBack }: Props) {
           theme: "night",
           variables: {
             colorBackground: "transparent",
-            colorText: "#f8f1e5",
-            colorTextPlaceholder: "rgba(255, 255, 255, 0.3)",
+            colorText: "#0d0905",
+            colorTextPlaceholder: "rgba(0, 0, 0, 0.3)",
             colorPrimary: "#23b3b9",
             colorDanger: "#ef4444",
             borderRadius: "8px",
@@ -127,17 +127,17 @@ export function PaymentForm({ amount, onComplete, onBack }: Props) {
           rules: {
             ".Input": {
               backgroundColor: "transparent",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
+              border: "1px solid rgba(0, 0, 0, 0.1)",
               boxShadow: "none",
               padding: "10px 14px",
-              color: "#f8f1e5",
+              color: "#0d0905",
             },
             ".Input--focus": {
               borderColor: "rgba(35, 179, 185, 0.5)",
               boxShadow: "none",
             },
             ".Label": {
-              color: "rgba(255, 255, 255, 0.4)",
+              color: "rgba(0, 0, 0, 0.4)",
               fontSize: "0.75rem",
               marginBottom: "8px",
             },
@@ -331,7 +331,7 @@ function CheckoutForm({
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div className="mt-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-black">
           {error}
         </div>
       )}

@@ -216,14 +216,14 @@ export default function MissionControlPage() {
           <button
             onClick={() => stopType("countdown")}
             disabled={sending === "stop-countdown"}
-            className="rounded-full border border-red-500/40 px-6 py-3 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10 disabled:opacity-50"
+            className="rounded-full border border-black/40 px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-black/10 disabled:opacity-50"
           >
             {sending === "stop-countdown" ? "Stopping..." : "Stop all start instances"}
           </button>
           <button
             onClick={() => stopType("duration")}
             disabled={sending === "stop-duration"}
-            className="rounded-full border border-red-500/40 px-6 py-3 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10 disabled:opacity-50"
+            className="rounded-full border border-black/40 px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-black/10 disabled:opacity-50"
           >
             {sending === "stop-duration" ? "Stopping..." : "Stop all duration instances"}
           </button>
@@ -231,7 +231,7 @@ export default function MissionControlPage() {
 
         {status && (
           <div className="mt-6 text-center">
-            <span className={`text-sm ${status.includes("failed") ? "text-red-400" : "text-success"}`}>
+            <span className={`text-sm ${status.includes("failed") ? "text-black" : "text-success"}`}>
               {status}
             </span>
           </div>
@@ -435,7 +435,7 @@ function BroadcastCard({
           type="checkbox"
           checked={config.autoStart}
           onChange={(e) => update("autoStart", e.target.checked)}
-          className="h-4 w-4 rounded accent-[#bb0300]"
+          className="h-4 w-4 rounded accent-[#0d0905]"
         />
         <span className="text-sm text-muted">Auto-start on receive</span>
       </label>
@@ -487,7 +487,7 @@ function BroadcastCard({
           </button>
         </div>
         {saveStatus && (
-          <p className={`text-xs ${saveStatus === "Saved!" ? "text-success" : "text-red-400"}`}>
+          <p className={`text-xs ${saveStatus === "Saved!" ? "text-success" : "text-black"}`}>
             {saveStatus}
           </p>
         )}

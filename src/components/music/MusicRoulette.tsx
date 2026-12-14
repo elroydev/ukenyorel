@@ -3,7 +3,7 @@
 import { FormEvent, useMemo, useRef, useState } from "react";
 import { MusicWorkspaceNav } from "@/components/music/MusicWorkspaceNav";
 
-const wheelColors = ["#bb0300", "#23b3b9", "#c99c3d", "#7c3aed", "#15803d", "#d65a22"];
+const wheelColors = ["#0d0905", "#23b3b9", "#c99c3d", "#7c3aed", "#15803d", "#d65a22"];
 
 export function MusicRoulette() {
   const [tags, setTags] = useState<string[]>([]);

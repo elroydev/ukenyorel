@@ -8,7 +8,7 @@ import type { Playlist } from "@/lib/music";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { MusicWorkspaceNav } from "@/components/music/MusicWorkspaceNav";
 
-const colors = ["#bb0300", "#23b3b9", "#c99c3d", "#7c3aed", "#15803d"];
+const colors = ["#0d0905", "#23b3b9", "#c99c3d", "#7c3aed", "#15803d"];
 
 function formatTime(minutes: number) {
   const day = Math.floor(minutes / 1440);

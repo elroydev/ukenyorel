@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Platform, SupporterInfo, DonationDetails, PLATFORM_COLORS } from "@/lib/donation";
+import { Platform, SupporterInfo, DonationDetails, PLATFORM_COLORS, PLATFORM_LABELS } from "@/lib/donation";
 import { submitSupporterInfo } from "@/lib/donation-api";
 
 interface Props {
@@ -91,7 +91,7 @@ export function FormStep({ donation, onBack, onSubmit }: Props) {
                       : "text-muted hover:text-accent",
                   ].join(" ")}
                 >
-                  {p}
+                  {PLATFORM_LABELS[p]}
                 </button>
               );
             })}
@@ -99,10 +99,10 @@ export function FormStep({ donation, onBack, onSubmit }: Props) {
         </div>
 
         <Field
-          label={`${platform === "twitch" ? "Twitch" : "Kick"} username`}
+          label={`${PLATFORM_LABELS[platform]} username`}
           value={username}
           onChange={setUsername}
-          placeholder={`your${platform === "twitch" ? "twitch" : "kick"}name`}
+          placeholder="yourusername"
           error={touched && !usernameValid ? "Enter at least 2 characters" : undefined}
         />
 
@@ -170,10 +170,10 @@ function Field({ label, value, onChange, placeholder, error }: FieldProps) {
         placeholder={placeholder}
         className={[
           "mt-2 w-full rounded-full bg-surface/60 px-5 py-3.5 text-foreground outline-none transition-colors placeholder:text-muted/60",
-          error ? "ring-1 ring-red-500/70 focus:bg-surface" : "focus:bg-surface",
+          error ? "ring-1 ring-black/70 focus:bg-surface" : "focus:bg-surface",
         ].join(" ")}
       />
-      {error && <p className="mt-1.5 px-4 text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-1.5 px-4 text-xs text-black">{error}</p>}
     </div>
   );
 }

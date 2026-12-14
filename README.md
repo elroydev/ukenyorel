@@ -1,6 +1,6 @@
 # Ukenyorel
 
-A sample streaming support site: donations, live stream timers, a music player with copyright screening, and OBS overlays. Built as a portfolio project.
+This is a sample version of a live client project. It is a streaming support site with donations, live stream timers, a music player with copyright screening, and OBS overlays. Built as a portfolio project.
 
 ## Stack
 

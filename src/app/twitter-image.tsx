@@ -15,15 +15,15 @@ export default function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0d0905",
-          color: "#ffffff",
+          background: "#ffffff",
+          color: "#0d0905",
           fontFamily: "sans-serif",
         }}
       >
         <div
           style={{
             fontSize: 28,
-            color: "#bb0300",
+            color: "#0d0905",
             fontWeight: 700,
             letterSpacing: "0.2em",
             textTransform: "uppercase",
@@ -43,7 +43,7 @@ export default function Image() {
           }}
         >
           <div>Support the stream.</div>
-          <div style={{ color: "#bb0300" }}>Leave your mark.</div>
+          <div style={{ color: "#0d0905" }}>Leave your mark.</div>
         </div>
         <div
           style={{

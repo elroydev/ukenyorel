@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import Link from "next/link";
 import { TimerDisplay } from "@/components/stream/TimerDisplay";
 import { useTimerBroadcast, BroadcastPayload } from "@/components/stream/useTimerBroadcast";
 import type { TimerInitialState } from "@/lib/timer-initial";
@@ -94,12 +95,12 @@ export function StreamTimerClient({
     <main className="relative z-10 flex min-h-screen flex-col">
       <header className="w-full border-b border-border/40">
         <div className="flex items-center justify-between px-6 py-5">
-          <a href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary font-display">
               y
             </span>
             <span className="font-semibold tracking-tight font-display">stream support</span>
-          </a>
+          </Link>
           <div className="flex items-center gap-3">
             {broadcastActive && (
               <span className="flex items-center gap-1.5 text-xs text-success">

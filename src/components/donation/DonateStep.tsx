@@ -31,6 +31,7 @@ export function DonateStep({ onComplete, onBack }: Props) {
         </p>
         <div className="mt-8">
           <PaymentForm
+            key={amount}
             amount={amount}
             onComplete={onComplete}
             onBack={() => setPhase("select")}
@@ -87,7 +88,7 @@ export function DonateStep({ onComplete, onBack }: Props) {
             className={[
               "rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200",
               amount === quick
-                ? "bg-white text-background shadow-md"
+                ? "bg-black text-white shadow-md"
                 : "text-muted hover:text-accent",
             ].join(" ")}
           >

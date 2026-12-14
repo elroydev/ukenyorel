@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 function authorized(request: NextRequest) {
   const expected = process.env.PLAYLIST_ADMIN_TOKEN;
-  return !expected || request.headers.get("x-playlist-token") === expected;
+  return Boolean(expected) && request.headers.get("x-playlist-token") === expected;
 }
 
 export async function GET() {

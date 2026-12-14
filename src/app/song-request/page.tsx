@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Platform, PLATFORM_COLORS, PLATFORM_LABELS } from "@/lib/donation";
 
 export default function SongRecommendationPage() {
@@ -62,16 +63,16 @@ export default function SongRecommendationPage() {
     <main className="relative z-10 flex min-h-screen flex-col">
       <header className="w-full border-b border-border/40">
         <div className="flex items-center justify-between px-6 py-5">
-          <a href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary font-display">
               y
             </span>
             <span className="font-semibold tracking-tight font-display">stream support</span>
-          </a>
+          </Link>
           <div className="flex items-center gap-4">
-            <a href="/stream-start" className="text-xs text-muted uppercase tracking-wider transition-colors hover:text-foreground">Stream Start</a>
-            <a href="/stream-duration" className="text-xs text-muted uppercase tracking-wider transition-colors hover:text-foreground">Duration</a>
-            <a href="/" className="text-xs text-muted uppercase tracking-wider transition-colors hover:text-foreground">Support</a>
+            <Link href="/stream-start" className="text-xs text-muted uppercase tracking-wider transition-colors hover:text-foreground">Stream Start</Link>
+            <Link href="/stream-duration" className="text-xs text-muted uppercase tracking-wider transition-colors hover:text-foreground">Duration</Link>
+            <Link href="/" className="text-xs text-muted uppercase tracking-wider transition-colors hover:text-foreground">Support</Link>
           </div>
         </div>
       </header>
@@ -87,7 +88,7 @@ export default function SongRecommendationPage() {
                 Recommendation sent!
               </h2>
               <p className="mt-2 text-muted">
-                Thanks for the song — I'll check it out on stream.
+                Thanks for the song — I&apos;ll check it out on stream.
               </p>
               <div className="mt-8 flex justify-center gap-3">
                 <button
@@ -97,12 +98,12 @@ export default function SongRecommendationPage() {
                 >
                   Send another
                 </button>
-                <a
+                <Link
                   href="/"
                   className="btn-action rounded-full px-6 py-4"
                 >
                   Back home
-                </a>
+                </Link>
               </div>
             </div>
           ) : (

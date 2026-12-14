@@ -43,9 +43,10 @@ export function PlaylistStudio() {
   const selectedSongCount = selectedSongIds.length;
   const allSongsSelected = Boolean(selected?.songs.length) && selectedSongIds.length === selected.songs.length;
 
-  useEffect(() => {
+  const selectPlaylist = (id: string) => {
+    setSelectedId(id);
     setSelectedSongIds([]);
-  }, [selectedId]);
+  };
 
   useEffect(() => {
     fetch("/api/playlists", { cache: "no-store" })
@@ -77,7 +78,7 @@ export function PlaylistStudio() {
     const data = await response.json();
     if (!response.ok) return setNotice(data.error || "Could not create playlist.");
     setPlaylists((current) => [...current, data.playlist]);
-    setSelectedId(data.playlist.id);
+    selectPlaylist(data.playlist.id);
     setNewPlaylist({ name: "", description: "" });
   }
 
@@ -242,7 +243,7 @@ export function PlaylistStudio() {
       <div className="music-layout">
         <aside className="music-sidebar">
           <div className="music-section-label"><span>Playlists</span><strong>{playlists.length.toString().padStart(2, "0")}</strong></div>
-          <div className="music-playlist-list">{playlists.map((playlist) => <button key={playlist.id} draggable onDragStart={() => setDraggedPlaylistId(playlist.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => reorderPlaylists(playlist.id)} className={playlist.id === selected?.id ? "selected" : ""} onClick={() => setSelectedId(playlist.id)}><span className="music-drag-grip" aria-hidden="true">⠿</span><span>{playlist.name}</span><small>{playlist.songs.length.toString().padStart(2, "0")} tracks</small></button>)}</div>
+          <div className="music-playlist-list">{playlists.map((playlist) => <button key={playlist.id} draggable onDragStart={() => setDraggedPlaylistId(playlist.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => reorderPlaylists(playlist.id)} className={playlist.id === selected?.id ? "selected" : ""} onClick={() => selectPlaylist(playlist.id)}><span className="music-drag-grip" aria-hidden="true">⠿</span><span>{playlist.name}</span><small>{playlist.songs.length.toString().padStart(2, "0")} tracks</small></button>)}</div>
           <form className="music-create" onSubmit={createPlaylist}><input placeholder="New playlist name" value={newPlaylist.name} onChange={(e) => setNewPlaylist({ ...newPlaylist, name: e.target.value })} /><input placeholder="Short description" value={newPlaylist.description} onChange={(e) => setNewPlaylist({ ...newPlaylist, description: e.target.value })} /><button className="music-button music-button-small">+ Create playlist</button></form>
         </aside>
         <section className="music-workspace">

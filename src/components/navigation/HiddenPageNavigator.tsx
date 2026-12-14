@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
-const MISSION_CONTROL_ROUTE = "/1749767499d28f84";
+const MISSION_CONTROL_ROUTE = "/ops-4f8c2b9e1d";
 const PLAYLIST_ROUTE = "/playlists";
 const TAP_WINDOW_MS = 700;
 const HOLD_MS = 650;
-const MINIMUM_TAPS = 3;
+const MINIMUM_TAPS = 4;
 
 export function HiddenPageNavigator() {
   const router = useRouter();

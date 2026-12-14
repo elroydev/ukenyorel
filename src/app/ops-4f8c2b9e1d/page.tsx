@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { DateTimePicker } from "@/components/stream/DateTimePicker";
 
 interface BroadcastConfig {
@@ -170,12 +171,12 @@ export default function MissionControlPage() {
     <main className="relative z-10 flex min-h-screen flex-col">
       <header className="w-full border-b border-border/40">
         <div className="flex items-center justify-between px-6 py-5">
-          <a href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary font-display">
               y
             </span>
             <span className="font-semibold tracking-tight font-display">stream support</span>
-          </a>
+          </Link>
           <span className="text-xs text-muted uppercase tracking-wider">Mission Control</span>
         </div>
       </header>
@@ -292,10 +293,10 @@ function BroadcastCard({
       update();
       const interval = setInterval(update, 1000);
       return () => clearInterval(interval);
-    } else {
-      setLivePreview("");
     }
   }, [type, config.startTime, config.endTime]);
+
+  const shownPreview = (type === "countdown" && config.startTime) || (type === "duration" && config.endTime) ? livePreview : "";
 
   const fetchSettings = useCallback(async () => {
     try {
@@ -310,8 +311,16 @@ function BroadcastCard({
   }, [type]);
 
   useEffect(() => {
-    fetchSettings();
-  }, [fetchSettings]);
+    let active = true;
+    fetch(`/api/timer-settings?type=${type}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => active && setSavedSettings(data.settings ?? []))
+      .catch(() => active && setSavedSettings([]))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [type]);
 
   const update = (field: keyof BroadcastConfig, value: number | string | boolean) => {
     onChange({ ...config, [field]: value });
@@ -384,9 +393,9 @@ function BroadcastCard({
             value={config.startTime}
             onChange={(iso) => update("startTime", iso)}
           />
-          {livePreview && (
+          {shownPreview && (
             <p className="mt-2 text-sm text-success font-display tabular-nums">
-              Countdown: {livePreview}
+              Countdown: {shownPreview}
             </p>
           )}
         </div>
@@ -399,9 +408,9 @@ function BroadcastCard({
             value={config.endTime}
             onChange={(iso) => update("endTime", iso)}
           />
-          {livePreview && (
+          {shownPreview && (
             <p className="text-sm text-success font-display tabular-nums">
-              Duration: {livePreview}
+              Duration: {shownPreview}
             </p>
           )}
         </div>

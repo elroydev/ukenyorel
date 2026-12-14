@@ -4,7 +4,7 @@ import { insertDonation } from "@/lib/db";
 import Stripe from "stripe";
 
 // Stripe webhook receiver. Verifies the event signature using the raw body
-// and STRIPE_WEBHOOK_SECRET, then persists successful donations to Postgres.
+// and STRIPE_WEBHOOK_SECRET, then persists successful donations to Supabase.
 //
 // Configure the webhook endpoint in the Stripe Dashboard:
 //   URL: https://yourdomain.com/api/donations/webhook
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
 
       try {
         await insertDonation(intent.id, intent.amount, intent.currency);
-        console.log(`Persisted donation ${intent.id} to KV`);
+        console.log(`Persisted donation ${intent.id} to Supabase`);
       } catch (err) {
         console.error("Failed to persist donation to database:", err);
         // Don't return an error — Stripe would retry the webhook, and the

@@ -41,7 +41,9 @@ export function DateTimePicker({ value, onChange, label }: Props) {
   const [hour, setHour] = useState(parsed?.hour ?? 20);
   const [minute, setMinute] = useState(parsed?.minute ?? 0);
 
-  useEffect(() => {
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
     if (parsed) {
       setMonth(parsed.month);
       setDay(parsed.day);
@@ -49,7 +51,7 @@ export function DateTimePicker({ value, onChange, label }: Props) {
       setHour(parsed.hour);
       setMinute(parsed.minute);
     }
-  }, [value]);
+  }
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {

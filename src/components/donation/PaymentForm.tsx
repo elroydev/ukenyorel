@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { StripeLinkAuthenticationElementChangeEvent } from "@stripe/stripe-js";
 import {
   Elements,
   CardNumberElement,
@@ -31,7 +32,7 @@ const inputOptions = {
       },
     },
     invalid: {
-      color: "#ef4444",
+      color: "#0d0905",
     },
   },
   showIcon: false,
@@ -44,8 +45,6 @@ export function PaymentForm({ amount, onComplete, onBack }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    setError(null);
-    setClientSecret(null);
 
     let attempts = 0;
     const maxAttempts = 3;
@@ -120,7 +119,7 @@ export function PaymentForm({ amount, onComplete, onBack }: Props) {
             colorText: "#0d0905",
             colorTextPlaceholder: "rgba(0, 0, 0, 0.3)",
             colorPrimary: "#23b3b9",
-            colorDanger: "#ef4444",
+            colorDanger: "#0d0905",
             borderRadius: "8px",
             fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
           },
@@ -169,7 +168,7 @@ function CheckoutForm({
   const [cardholderName, setCardholderName] = useState("");
   const [linkEmail, setLinkEmail] = useState("");
 
-  const handleCardChange = (event: any) => {
+  const handleCardChange = (event: { brand?: string; empty: boolean }) => {
     if (event.brand === "visa") setCardBrand("visa");
     else if (event.brand === "mastercard") setCardBrand("mastercard");
     else if (event.empty) setCardBrand(null);
@@ -318,20 +317,20 @@ function CheckoutForm({
 
       {/* Divider */}
       <div className="mt-6 mb-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/8" />
-        <span className="text-[10px] uppercase tracking-widest text-[#0a8c5a]">or autofill with Link</span>
-        <div className="h-px flex-1 bg-white/8" />
+        <div className="h-px flex-1 bg-black/10" />
+        <span className="text-[10px] uppercase tracking-widest text-muted">or autofill with Link</span>
+        <div className="h-px flex-1 bg-black/10" />
       </div>
 
       {/* Link authentication — separate container for Stripe Link */}
       <div>
         <LinkAuthenticationElement
-          onChange={(e: any) => setLinkEmail(e.value.email)}
+          onChange={(e: StripeLinkAuthenticationElementChangeEvent) => setLinkEmail(e.value.email)}
         />
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-black">
+        <div className="mt-4 rounded-xl bg-black/5 px-4 py-3 text-sm text-black">
           {error}
         </div>
       )}

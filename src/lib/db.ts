@@ -1,19 +1,20 @@
 import { Redis } from "@upstash/redis";
-
-// Database access layer for donations.
-// Uses Upstash Redis — requires UPSTASH_REDIS_REST_URL and
-// UPSTASH_REDIS_REST_TOKEN env vars.
-// Get them from https://console.upstash.com (create a free Redis DB).
+import { getSupabase } from "@/lib/supabase";
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL!,
   token: process.env.UPSTASH_REDIS_REST_TOKEN!,
 });
 
-// Keys:
-//   donation:total           — atomic counter for total cents raised
-//   donation:{piId}          — JSON record for each donation
-//   donation:ids             — set of all payment intent IDs
+// Donations are stored in Supabase (Postgres) for long-term records.
+// Upstash Redis holds the running total for the goal bar and the set of
+// payment intents already counted, so the total can be updated atomically.
+//
+// Redis keys:
+//   donation:total     — running total in cents
+//   donation:credited  — set of payment intent IDs already added to the total
+//
+// Supabase table: donations (see supabase/schema.sql)
 
 export interface DonationRecord {
   stripe_payment_intent_id: string;
@@ -27,58 +28,34 @@ export interface DonationRecord {
   created_at: string;
 }
 
-/** Insert a donation from a Stripe webhook event. Idempotent — if the
- *  payment_intent_id already exists with a non-zero amount, skips (Stripe
- *  may retry webhooks). If it exists as a placeholder (amount_cents: 0,
- *  created by the supporter form before the webhook fired), updates the
- *  amount and increments the total. */
+const CREDIT_SCRIPT = `
+local added = redis.call('SADD', KEYS[1], ARGV[1])
+if added == 1 then redis.call('INCRBY', KEYS[2], ARGV[2]) end
+return added
+`;
+
+/** Record a successful Stripe payment. The total is credited in one atomic
+ *  Redis script, so concurrent webhook retries can't add the same payment
+ *  twice. The Supabase row is upserted afterwards and is safe to repeat. */
 export async function insertDonation(
   paymentIntentId: string,
   amountCents: number,
   currency: string,
 ): Promise<void> {
-  const exists = await redis.sismember("donation:ids", paymentIntentId);
+  await redis.eval(CREDIT_SCRIPT, ["donation:credited", "donation:total"], [paymentIntentId, amountCents]);
 
-  if (exists) {
-    // Check if this is a placeholder (amount_cents: 0) from the supporter form
-    const raw = await redis.get<string>(`donation:${paymentIntentId}`);
-    if (raw) {
-      const existing = (typeof raw === "string" ? JSON.parse(raw) : raw) as DonationRecord;
-      if (existing.amount_cents > 0) {
-        // Already fully recorded — skip (idempotency for webhook retries)
-        return;
-      }
-      // Placeholder — update the amount and increment the total
-      existing.amount_cents = amountCents;
-      existing.amount_usd = amountCents / 100;
-      existing.currency = currency;
-      await redis.set(`donation:${paymentIntentId}`, JSON.stringify(existing));
-      await redis.incrby("donation:total", amountCents);
-      return;
-    }
-  }
-
-  const record: DonationRecord = {
-    stripe_payment_intent_id: paymentIntentId,
-    amount_cents: amountCents,
-    amount_usd: amountCents / 100,
-    currency,
-    platform: null,
-    username: null,
-    discord: null,
-    note: null,
-    created_at: new Date().toISOString(),
-  };
-
-  // Store the record, add to the ID set, and increment the total
-  await redis.set(`donation:${paymentIntentId}`, JSON.stringify(record));
-  await redis.sadd("donation:ids", paymentIntentId);
-  await redis.incrby("donation:total", amountCents);
+  const { error } = await getSupabase()
+    .from("donations")
+    .upsert(
+      { stripe_payment_intent_id: paymentIntentId, amount_cents: amountCents, currency },
+      { onConflict: "stripe_payment_intent_id" },
+    );
+  if (error) throw error;
 }
 
-/** Attach supporter info (platform, username, discord, note) to an existing
- *  donation record, matched by the Stripe PaymentIntent ID. If the record
- *  doesn't exist yet (e.g. webhook hasn't fired), create a placeholder. */
+/** Attach supporter info to a donation, matched by PaymentIntent ID. Creates
+ *  the row if the webhook hasn't arrived yet; the amount is set later by the
+ *  webhook and left untouched here. */
 export async function updateSupporterInfo(
   paymentIntentId: string,
   platform: string,
@@ -86,34 +63,13 @@ export async function updateSupporterInfo(
   discord: string,
   note: string,
 ): Promise<void> {
-  const raw = await redis.get<string>(`donation:${paymentIntentId}`);
-
-  let record: DonationRecord;
-  if (!raw) {
-    // Webhook hasn't fired yet — create a placeholder record so the
-    // supporter info isn't lost. The webhook will update the amount later.
-    record = {
-      stripe_payment_intent_id: paymentIntentId,
-      amount_cents: 0,
-      amount_usd: 0,
-      currency: "usd",
-      platform: null,
-      username: null,
-      discord: null,
-      note: null,
-      created_at: new Date().toISOString(),
-    };
-    await redis.sadd("donation:ids", paymentIntentId);
-  } else {
-    record = (typeof raw === "string" ? JSON.parse(raw) : raw) as DonationRecord;
-  }
-
-  record.platform = platform;
-  record.username = username;
-  record.discord = discord;
-  record.note = note;
-
-  await redis.set(`donation:${paymentIntentId}`, JSON.stringify(record));
+  const { error } = await getSupabase()
+    .from("donations")
+    .upsert(
+      { stripe_payment_intent_id: paymentIntentId, platform, username, discord, note },
+      { onConflict: "stripe_payment_intent_id" },
+    );
+  if (error) throw error;
 }
 
 /** Get the total amount raised in USD. */
@@ -124,19 +80,13 @@ export async function getTotalRaised(): Promise<number> {
 
 /** Get recent donations, most recent first. Used by the future dashboard. */
 export async function getRecentDonations(limit = 50): Promise<DonationRecord[]> {
-  const ids = await redis.smembers("donation:ids");
-  if (!ids || ids.length === 0) return [];
-
-  const keys = ids.map((id) => `donation:${id}`);
-  const records = await redis.mget(...keys) as (string | object | null)[];
-
-  const donations = records
-    .filter((r): r is string | object => r !== null)
-    .map((r) => (typeof r === "string" ? (JSON.parse(r) as DonationRecord) : (r as DonationRecord)))
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    .slice(0, limit);
-
-  return donations;
+  const { data, error } = await getSupabase()
+    .from("donations")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as DonationRecord[];
 }
 
 // ─── Timer Settings ───────────────────────────────────────────────

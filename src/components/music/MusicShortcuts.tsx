@@ -14,10 +14,10 @@ export function MusicShortcuts() {
       const isEditing = target?.matches("input, textarea, select, [contenteditable=\"true\"]");
 
       const soundByKey: Record<string, string> = {
-        p: "/QAM1.105.mp3",
-        b: "/Boom-Awks.mp3",
-        e: "/Explosion.mp3",
-        g: "/Glitch.mp3",
+        "1": "/QAM1.105.mp3",
+        "2": "/Boom-Awks.mp3",
+        "3": "/Explosion.mp3",
+        "4": "/Glitch.mp3",
       };
       const soundPath = soundByKey[key];
       if (soundPath && !event.repeat && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && !isEditing) {
@@ -31,15 +31,16 @@ export function MusicShortcuts() {
       }
 
       if ((!event.ctrlKey && !event.metaKey) || !event.shiftKey || event.altKey) return;
-      if (key === "m") {
-        event.preventDefault();
-        router.push("/1749767499d28f84");
-        return;
-      }
-      if (key !== "p" && key !== "l") return;
+      const routeByKey: Record<string, string> = {
+        y: "/ops-4f8c2b9e1d",
+        u: "/playlists",
+        x: "/player",
+      };
+      const route = routeByKey[key];
+      if (!route) return;
 
       event.preventDefault();
-      router.push(key === "p" ? "/playlists" : "/player");
+      router.push(route);
     }
 
     window.addEventListener("keydown", handleShortcut);
